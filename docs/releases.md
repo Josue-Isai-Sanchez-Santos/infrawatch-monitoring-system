@@ -12,9 +12,21 @@ InfraWatch adopta **Semantic Versioning 2.0.0** como política de versionado.
 
 - **V1.0:** primera etapa funcional del sistema, con Laravel, Filament, PostgreSQL y los modelos básicos de infraestructura. No se ha identificado un release oficial histórico.
 - **V2.0:** consolidación del monitoreo TCP, agente Python, dashboard, Telegram, roles, Docker Compose y actualizaciones mediante WebSocket. Se considera un hito funcional documentado, no un release histórico certificado.
-- **v2.1.0:** primera publicación formal de la línea 2.1, ya publicada. Consolida correcciones de seguridad, protección de administradores, mejoras de historial, pruebas deterministas, auditorías de dependencias, integración continua y documentación técnica.
+- **v2.1.0:** primera publicación formal de la línea 2.1. Consolida correcciones de seguridad, protección de administradores, mejoras de historial, pruebas deterministas, auditorías de dependencias, integración continua y documentación técnica.
 
-La publicación de `v2.1.0` solo se considera completada cuando existe una etiqueta Git válida y el correspondiente release ha sido publicado en GitHub.
+La versión `v2.1.0` cuenta con una etiqueta Git y un [release oficial](https://github.com/Josue-Isai-Sanchez-Santos/infrawatch-monitoring-system/releases/tag/v2.1.0).
+
+### InfraWatch v2.1.1
+
+- **v2.1.1:** actualización PATCH de mantenimiento y seguridad.
+- Actualización de dependencias Symfony.
+- Sin nuevas funcionalidades ni migraciones.
+- Validaciones locales con SQLite, PostgreSQL, PHPUnit y Vite.
+- Versión formal publicada el 29 de noviembre de 2026 (UTC).
+- Commit asociado al tag: `d56e0a68757b167d5b8bb857e0b593f49032f210`.
+- [Release oficial v2.1.1](https://github.com/Josue-Isai-Sanchez-Santos/infrawatch-monitoring-system/releases/tag/v2.1.1).
+
+Consulta las [notas de lanzamiento de v2.1.1](release-notes-v2.1.1.md).
 
 ### Política de versiones futuras
 
@@ -51,33 +63,96 @@ git log --oneline -- README.md
 
 Busca un commit **anterior a los cambios posteriores a V2.0**, con todas las características anunciadas en ese hito, y verifica su árbol. Nunca selecciones un commit únicamente por su fecha o por la etiqueta que desees crear. Si no puede determinarse con evidencia, no inventes el tag.
 
-### v2.1.0 — Publicada y etiquetada
+## Versiones verificadas
 
-El 26 de noviembre de 2026 (UTC) se publicó [InfraWatch v2.1.0](https://github.com/Josue-Isai-Sanchez-Santos/infrawatch-monitoring-system/releases/tag/v2.1.0). El tag anotado apunta a `52a5eeb7fe953c2e6b0e92949fa83a10a78589c0`. No volver a moverlo ni reescribirlo.
+### v2.1.0
 
-Las notas verificadas están en [release-notes-v2.1.0.md](release-notes-v2.1.0.md). V1.0 y V2.0 siguen siendo hitos históricos sin tags certificados.
+Primera publicación formal del proyecto, publicada el 26 de
+noviembre de 2026 (UTC).
 
-### Preparar v2.2.0 (aún NO publicada)
+- Tag: `v2.1.0`.
+- Commit: `52a5eeb7fe953c2e6b0e92949fa83a10a78589c0`.
+- [Notas de lanzamiento](release-notes-v2.1.0.md).
 
-1. Fusionar por PR las mejoras de Monitoring Control y las actualizaciones selectivas de dependencias.
-2. Confirmar que el nuevo worker `monitoring` ejecuta trabajos y que Scheduler no se duplica.
-3. Ejecutar PHPUnit con PostgreSQL, pruebas Python, Pint, auditorías Composer/npm y Gitleaks.
-4. Probar manualmente eventos Reverb y las acciones Livewire tras actualizar Echo/Pusher.
-5. Actualizar CHANGELOG y convertir [notas borrador](release-notes-v2.2.0-draft.md) en notas definitivas.
-6. Crear el tag `v2.2.0` **solo después** de aprobar y fusionar los cambios, en un commit exacto de `master`.
+### v2.1.1
 
-```bash
-# Ejecutar desde la raíz, solo tras los puntos anteriores.
-git switch master
-git pull --ff-only origin master
-git status -sb
-git tag --list 'v2.2.0'
-# Si está ausente y los checks del SHA elegido están aprobados:
-git tag -a v2.2.0 -m 'InfraWatch Monitoring System v2.2.0'
-git push origin v2.2.0
-```
+Parche de seguridad publicado el 29 de noviembre de 2026 (UTC).
 
-No reetiquetes v2.1.0; las correcciones posteriores pertenecen a nuevas versiones.
+- Tag: `v2.1.1`.
+- Commit: `d56e0a68757b167d5b8bb857e0b593f49032f210`.
+- [Notas de lanzamiento](release-notes-v2.1.1.md).
+
+Los tags publicados no deben modificarse ni reutilizarse.
+
+## Preparación de InfraWatch v2.2.0
+
+Esta versión permanece en desarrollo hasta completar su validación
+y publicación formal.
+
+### Alcance
+
+- Rediseño del panel Monitoring Control.
+- Worker dedicado para la cola `monitoring`.
+- Ejecución automática mediante Docker Scheduler.
+- Protección frente a ejecuciones TCP simultáneas.
+- Administración independiente de agentes Python.
+- Integración de las actualizaciones seleccionadas de Dependabot.
+- Conservación de los parches Symfony de v2.1.1.
+
+### Requisitos específicos de publicación
+
+1. Verificar los archivos de bloqueo de Composer y npm.
+2. Validar el Scheduler y los trabajos manuales.
+3. Comprobar la autorización del panel.
+4. Ejecutar pruebas de concurrencia con PostgreSQL.
+5. Validar Reverb, Echo y Pusher.
+6. Ejecutar PHPUnit, Pint y las pruebas del agente Python.
+7. Completar las auditorías de dependencias.
+8. Finalizar CHANGELOG y notas de lanzamiento.
+9. Aprobar las verificaciones CI correspondientes.
+10. Crear el tag únicamente sobre el commit aprobado de master.
+
+Consulta el [borrador de v2.2.0](release-notes-v2.2.0-draft.md).
+
+## Procedimiento para publicar nuevas versiones
+
+Cada versión deberá corresponder a un commit aprobado de `master`.
+
+### Preparación
+
+1. Crear una rama independiente para la versión o corrección.
+2. Implementar los cambios previstos.
+3. Ejecutar las pruebas locales correspondientes.
+4. Actualizar CHANGELOG, documentación y notas de lanzamiento.
+5. Ejecutar las auditorías de dependencias.
+6. Crear un pull request hacia `master`.
+
+### Validación
+
+Antes de publicar:
+
+- Backend CI debe finalizar correctamente.
+- Python Agent CI debe finalizar correctamente cuando corresponda.
+- Gitleaks debe finalizar correctamente.
+- No deben existir avisos de seguridad pendientes de evaluación.
+- El código y la documentación deben coincidir.
+- Los cambios incompatibles deben identificarse explícitamente.
+
+### Etiquetado
+
+Después de fusionar el pull request:
+
+1. Actualizar `master` desde el repositorio remoto.
+2. Verificar que el árbol de trabajo esté limpio.
+3. Confirmar el SHA aprobado.
+4. Comprobar que la etiqueta de destino no exista.
+5. Crear una etiqueta Git anotada sobre el commit aprobado.
+6. Publicar únicamente la nueva etiqueta.
+
+No deben sobrescribirse etiquetas publicadas.
+
+Las correcciones posteriores deberán recibir un nuevo número
+de versión de acuerdo con Semantic Versioning.
 
 ## Publicar GitHub Release
 

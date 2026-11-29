@@ -36,6 +36,7 @@ Las guías de este directorio se refieren al **estado actual de la rama `master`
 | [Contribuciones](../CONTRIBUTING.md) | Flujo de PR, estilo y expectativas |
 | [CHANGELOG](../CHANGELOG.md) | Hitos y cambios posteriores |
 | [Versiones y releases](releases.md) | Política de etiquetas, publicación y rollback |
+| [Notas de lanzamiento v2.1.1](release-notes-v2.1.1.md) | Actualizaciones de seguridad y validación técnica |
 | [Hoja de ruta](roadmap.md) | Pendientes propuestos, no comprometidos |
 | [XERJ Corpus Hub](xerj.md) | Evidencia de contribución y alcance de indexación |
 
