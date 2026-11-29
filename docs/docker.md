@@ -7,9 +7,11 @@
 | Servicio | Función | Puerto publicado (configuración actual) |
 |---|---|---|
 | `app` | Laravel bajo `php artisan serve` | 8000 |
-| `postgres` | PostgreSQL 16 con volumen `infrawatch_postgres_data` | 5432 |
+| `postgres` | PostgreSQL 16 con volumen `infrawatch_postgres_data` | 127.0.0.1:5432 |
+| `init` | Composer y migraciones; termina con código 0 | Ninguno |
 | `scheduler` | `php artisan schedule:work` | Ninguno |
 | `queue` | Trabajos estándar en cola `default` | Ninguno |
+| `monitoring-worker` | Trabajos TCP manuales en cola `monitoring` | Ninguno |
 | `broadcast-worker` | Trabajos de eventos en cola `broadcasts` | Ninguno |
 | `reverb` | WebSocket Reverb | 8080 |
 | `vite` | Desarrollo frontend con Node 24 | 127.0.0.1:5173 |
@@ -31,12 +33,11 @@ docker compose --env-file .env.docker ps
 docker compose --env-file .env.docker logs --tail=100 app
 ```
 
-La app ejecuta `composer install` y `php artisan migrate --force` durante su arranque. Evita arrancar instancias contra una base de datos con datos que no hayas respaldado y revisa migraciones antes de desplegar.
+`init` ejecuta `composer install` y `php artisan migrate --force`; los seis servicios PHP de ejecución esperan su salida satisfactoria. `init` debe aparecer como `Exited (0)` en `docker compose ps -a`. Evita arrancar instancias contra una base de datos con datos que no hayas respaldado y revisa migraciones antes de desplegar.
 
 ## Comandos habituales
 
 ```bash
-docker compose --env-file .env.docker exec app php artisan key:generate
 docker compose --env-file .env.docker exec app php artisan make:filament-user
 docker compose --env-file .env.docker exec app php artisan route:list
 docker compose --env-file .env.docker exec app php artisan migrate:status
@@ -69,7 +70,11 @@ docker compose --env-file .env.docker exec -T postgres \
 
 - `docker compose down` detiene y elimina contenedores; normalmente conserva volúmenes. **`down -v` elimina volúmenes y puede causar pérdida permanente de datos**.
 - `migrate:fresh` **destruye** las tablas existentes.
-- Los puertos `8000:8000`, `5432:5432`, `8080:8080` pueden quedar expuestos en interfaces de red. Para laboratorio cerrado puedes vincularlos a `127.0.0.1`; en producción usar proxy inverso, HTTPS/WSS, red privada, secretos únicos y PHP-FPM en lugar del servidor de desarrollo.
+- Los puertos `8000:8000` y `8080:8080` pueden quedar expuestos en interfaces de red; PostgreSQL queda limitado a `127.0.0.1:5432` en el anfitrión. Para laboratorio cerrado puedes vincularlos a `127.0.0.1`; en producción usar proxy inverso, HTTPS/WSS, red privada, secretos únicos y PHP-FPM en lugar del servidor de desarrollo.
 - `APP_DEBUG=true` es solo para desarrollo.
 
 Ver [seguridad](../SECURITY.md), [instalación](installation.md), [operación](operations.md) y [diagnóstico](troubleshooting.md).
+
+## Inicialización y actualización
+
+Antes de `up`, asegúrate de que `.env` contiene una `APP_KEY` válida; sigue [instalación](installation.md) para instalaciones nuevas. No regeneres claves existentes. Para actualizar, respalda PostgreSQL y detén los servicios PHP y Vite antes de reinstalar dependencias compartidas. No uses `down -v`. Los nombres fijos de contenedores requieren overrides para ejecutar dos proyectos en paralelo.

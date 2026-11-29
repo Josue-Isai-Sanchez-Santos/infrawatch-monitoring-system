@@ -36,7 +36,7 @@ docker compose --env-file .env.docker exec app php artisan migrate:status
 docker compose --env-file .env.docker exec app php artisan route:list
 ```
 
-La app en Compose ejecuta `composer install`, migraciones pendientes y `artisan serve`; esta configuración está destinada a desarrollo. Para crear un usuario del panel usa `php artisan make:filament-user` y confirma que su rol sea `admin` antes de depender de esa cuenta como único administrador.
+El servicio `init` ejecuta `composer install` y migraciones pendientes; `app` ejecuta `artisan serve` después de que `init` termine correctamente; esta configuración está destinada a desarrollo. Para crear un usuario del panel usa `php artisan make:filament-user` y confirma que su rol sea `admin` antes de depender de esa cuenta como único administrador.
 
 ## Operación
 
@@ -57,6 +57,7 @@ El monitor procesa **TCP** y jamás sustituye el indicador de actividad del agen
 | Crear/modificar hosts y servicios | Sí | Sí | No |
 | Resolver alertas | Sí | Sí | No |
 | Administrar usuarios | Sí | No | No |
+| Solicitar chequeo TCP desde Monitoring Control | Sí | No | No |
 | Crear/editar/eliminar manualmente historial | No | No | No |
 
 Se protege la última cuenta administradora y no existe eliminación masiva de usuarios. Ver [security-model](../docs/security-model.md).
@@ -68,7 +69,7 @@ docker compose --env-file .env.docker exec app ./vendor/bin/pint --test
 docker compose --env-file .env.docker exec app composer audit --locked --no-interaction
 docker compose --env-file .env.docker exec \
   -e APP_ENV=testing -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: \
-  -e DB_URL= -e QUEUE_CONNECTION=sync -e BROADCAST_CONNECTION=null \
+  -e DB_URL= -e QUEUE_CONNECTION=sync -e 'BROADCAST_CONNECTION="null"' \
   app php artisan test
 ```
 
@@ -83,3 +84,7 @@ El workflow `Backend CI` usa **PostgreSQL** y comprueba además dependencias de 
 - [Telegram](../docs/telegram.md)
 - [WebSocket](../docs/realtime-websockets.md)
 - [Seguridad y reportes privados](../SECURITY.md)
+
+## Operación v2.2.0
+
+`monitoring-worker` consume la cola `monitoring`; `scheduler` es el único programador automático. `MonitoringLock` y `ManualTcpMonitoringDispatcher` implementan el bloqueo y la deduplicación. Ver [Control de Monitoreo](../docs/monitoring-control.md).

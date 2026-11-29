@@ -86,8 +86,7 @@ Los tags publicados no deben modificarse ni reutilizarse.
 
 ## Preparación de InfraWatch v2.2.0
 
-Esta versión permanece en desarrollo hasta completar su validación
-y publicación formal.
+El candidato cuenta con validación local del backend, agente y servicios Docker. La revisión de navegador fue confirmada por el operador; la publicación formal requiere las comprobaciones CI aplicables.
 
 ### Alcance
 
@@ -112,7 +111,7 @@ y publicación formal.
 9. Aprobar las verificaciones CI correspondientes.
 10. Crear el tag únicamente sobre el commit aprobado de master.
 
-Consulta el [borrador de v2.2.0](release-notes-v2.2.0-draft.md).
+Consulta las [notas de lanzamiento de v2.2.0](release-notes-v2.2.0.md).
 
 ## Procedimiento para publicar nuevas versiones
 

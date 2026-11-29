@@ -45,3 +45,7 @@ agent/.venv/bin/python -m unittest discover -s agent/tests -p 'test_*.py' -v
 Si aparece `ModuleNotFoundError: psutil`, probablemente estás usando el Python global en lugar del entorno virtual; instala dependencias en el venv. La CI utiliza Python 3.12, que se debe emplear si buscas equivalencia de entorno.
 
 Para Linux `systemd`, consulta [agent-service-linux.md](agent-service-linux.md). Para el servidor y las validaciones de backend, [API](api.md) y [testing-ci](testing-ci.md).
+
+## Administración en v2.2.0
+
+Cada agente se instala y controla en el host monitoreado. Monitoring Control muestra actividad reciente, pero no inicia ni detiene procesos Python ni verifica que el proceso remoto esté vivo. Para servicio Linux consulta [systemd](agent-service-linux.md).

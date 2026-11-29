@@ -14,7 +14,7 @@ El comando `php artisan monitor:services` comprueba la posibilidad de abrir una 
 
 ## Flujo
 
-1. El scheduler ejecuta `monitor:services` cada minuto con exclusión de solapamiento.
+1. Docker Scheduler ejecuta `monitor:services` cada minuto; `RunTcpMonitoring` lo invoca desde la cola `monitoring` para solicitudes manuales. Ambos caminos adquieren el mismo advisory lock transaccional PostgreSQL.
 2. Se cargan los servicios; un protocolo no TCP se omite sin generar un chequeo falso.
 3. El chequeador TCP devuelve éxito/fracaso y duración.
 4. Se agrega un `service_check`, se actualiza el estado del servicio y `last_checked_at`.
@@ -37,4 +37,4 @@ cd backend
 docker compose --env-file .env.docker exec app php artisan monitor:services
 ```
 
-El timeout TCP en el código es de 3 segundos por conexión. Un gran número de servicios podría prolongar el ciclo y requerir paralelización, timeouts configurables y controles de concurrencia; esas mejoras no se dan por implementadas.
+El timeout TCP es de 3 segundos por conexión. El job manual tiene timeout de 880 s y un intento; el worker tiene timeout de 890 s y `retry_after=960`. El Scheduler no tiene ese mismo timeout. La transacción se mantiene durante el ciclo y se libera al terminar; si está ocupada, otro intento se omite. Inventarios grandes aún requieren evaluación de contención y segmentación. Ver [Control de Monitoreo](monitoring-control.md).

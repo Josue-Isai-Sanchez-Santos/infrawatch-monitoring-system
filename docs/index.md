@@ -44,8 +44,8 @@ Las guías de este directorio se refieren al **estado actual de la rama `master`
 
 Cuando cambien rutas, migraciones, permisos, sintaxis de CLI o versión mayor de una dependencia, actualiza el README, la guía especializada y el CHANGELOG en el mismo PR. Evita datos de credenciales reales, capturas que expongan tokens o afirmar que un workflow pasó sin verificarlo.
 
-## Actualizaciones v2.2 (en desarrollo)
+## Control de monitoreo y notas de lanzamiento
 
 - [Control de Monitoreo](monitoring-control.md)
 - [Notas del release v2.1.0](release-notes-v2.1.0.md)
-- [Borrador de v2.2.0](release-notes-v2.2.0-draft.md)
+- [Notas de v2.2.0](release-notes-v2.2.0.md)

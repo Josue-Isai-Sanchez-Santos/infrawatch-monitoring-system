@@ -8,15 +8,6 @@ Las versiones V1.0 y V2.0 representan hitos históricos del desarrollo. **v2.1.0
 
 ## [Unreleased]
 
-### Propuesto para v2.2.0 (pendiente de validación y publicación)
-
-- Rediseño de Monitoring Control para operación Docker sin lanzar procesos del host desde la web.
-- Trabajo de ejecución TCP manual en cola `monitoring` y worker dedicado.
-- Bloqueo compartido PostgreSQL entre Scheduler y ejecución manual.
-- Nuevas pruebas Livewire, concurrencia, composición Docker y autorización.
-- Actualizaciones selectivas de Reverb, Tinker, Pao, Collision, Echo, Pusher, Tailwind y Vite, sujetas a validación.
-- Correcciones de documentación de v2.1.0 y notas de release.
-
 ### Próximos cambios
 
 Las funcionalidades, correcciones y actualizaciones que se incorporen después de la última versión publicada se documentarán aquí antes de asignarles una versión.
@@ -26,6 +17,29 @@ Las actualizaciones futuras seguirán estas reglas:
 - **PATCH (2.1.x):** correcciones de errores, parches de seguridad y actualizaciones compatibles.
 - **MINOR (2.x.0):** nuevas funcionalidades que mantengan la compatibilidad pública.
 - **MAJOR (3.0.0):** cambios incompatibles en API, configuración, integraciones o contratos públicos.
+
+---
+
+## [2.2.0] — Candidato preparado el 2026-11-29
+
+### Añadido y modificado
+
+- Monitoring Control exclusivamente para administradores, sin iniciar o detener procesos desde la web.
+- Cola `monitoring`, worker dedicado y deduplicación de solicitudes.
+- Advisory lock transaccional PostgreSQL compartido entre Scheduler y ejecución manual.
+- Servicio `init` para Composer y migraciones; arranque coordinado de servicios PHP.
+- PostgreSQL restringido a localhost; grupos de actualización menor y parche en Dependabot.
+- Reverb 1.14.0, Tinker 3.2.0, Pao 1.1.6, Collision 8.9.6, Echo 2.6.3, Pusher 8.6.0, Tailwind 4.3.5 y Vite 8.3.8. Se conserva el parche Symfony de v2.1.1.
+
+### Validación local
+
+- PHPUnit: 96 pruebas, 659 aserciones en PostgreSQL y 661 en SQLite.
+- Agente: 15 pruebas; Pint: 122 archivos.
+- Auditorías Composer/npm sin avisos reportados, compilación Vite correcta.
+- Docker, exclusión mutua, cola manual, Reverb y Scheduler real comprobados.
+- Integración Echo/Pusher en navegador confirmada por el operador; CI del candidato pendiente de confirmación.
+
+Consulta [notas de lanzamiento v2.2.0](docs/release-notes-v2.2.0.md).
 
 ---
 

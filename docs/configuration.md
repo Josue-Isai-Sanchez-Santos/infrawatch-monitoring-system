@@ -57,3 +57,7 @@ Ten cuidado con `docker compose config` sin `--quiet`: puede **mostrar variables
 ## Entorno de producción
 
 Este repositorio **no ofrece todavía una receta de producción endurecida**. Se requiere proveedor de secretos, HTTPS/WSS, proxy, puertos restringidos, backups probados, `APP_DEBUG=false`, workers supervisados y procedimientos de recuperación. Ver [SECURITY.md](../SECURITY.md) y [operaciones](operations.md).
+
+## Configuración del monitoreo v2.2.0
+
+`DB_QUEUE_RETRY_AFTER=960` en `monitoring-worker` debe ser mayor que sus timeouts. El job manual utiliza la base de datos de la aplicación; la inserción de trabajos debe ser inmediata en la transacción. Compose fija `APP_DEBUG=true`, por lo que cambiar únicamente `.env` no desactiva debug dentro de esos servicios. El puerto PostgreSQL del anfitrión está limitado a localhost.

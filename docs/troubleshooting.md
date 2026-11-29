@@ -45,3 +45,11 @@
 ## Seguridad / recuperación
 
 Ante un secreto publicado, rota el secreto de inmediato y evalúa exposición histórica; borrar el texto de `master` no revoca el acceso. Antes de restauraciones o migraciones destructivas, crea copia fuera del repositorio y verifica recuperación en un entorno de pruebas.
+
+## Inicialización y cola de monitoreo
+
+- `init` con salida distinta de cero: consultar `docker compose --env-file .env.docker logs init`; revisar Composer, credenciales y migraciones. No iniciar workers sobre dependencias incompletas.
+- Solicitud manual rechazada: comprobar si existe un trabajo pendiente o reservado; es un resultado esperado de la deduplicación.
+- Chequeo omitido por bloqueo: otra transacción puede estar ejecutándose. Revisar scheduler/worker y bloqueos PostgreSQL; no eliminar locks de forma indiscriminada.
+- PostgreSQL inaccesible desde otro equipo: v2.2.0 publica el puerto únicamente en localhost. No volver a exponerlo sin evaluar seguridad.
+- WebSocket sin eventos: comprobar Reverb, broadcast-worker y las variables de Vite. Diferenciar dirección interna `reverb:8080` y dirección accesible desde el navegador.
