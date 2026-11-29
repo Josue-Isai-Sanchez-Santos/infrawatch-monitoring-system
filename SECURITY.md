@@ -4,12 +4,27 @@
 
 | Línea | Estado de soporte | Condiciones |
 |---|---|---|
-| `master` / última versión formal | Mantenida activamente | Correcciones evaluadas caso por caso; no implica SLA |
-| `2.x`, si se formalizan releases | Línea actual prevista | Actualizaciones de seguridad mediante nuevas versiones o en `master` |
+| `master` | Mantenida activamente | Correcciones evaluadas caso por caso; no implica SLA |
+| Última versión publicada de `2.1.x` | Mantenida | Correcciones mediante nuevas versiones PATCH |
+| Versiones anteriores de `2.1.x` | Sustituidas por parches posteriores | Actualizar a la última versión disponible |
 | `1.x` / prototipos históricos | No mantenida | Actualizar a una versión mantenida |
 | Forks y commits históricos de terceros | No garantizado | Responsabilidad de quien los mantiene |
 
-Hasta que se publiquen tags oficiales, **no debe interpretarse `2.x` como una serie de releases disponible**. La decisión de soporte y publicación queda documentada en [docs/releases.md](docs/releases.md).
+La línea 2.1 cuenta con versiones formales publicadas mediante
+GitHub Releases.
+
+Se recomienda utilizar la última versión estable disponible en
+la sección [Releases](https://github.com/Josue-Isai-Sanchez-Santos/infrawatch-monitoring-system/releases).
+
+Las ramas de desarrollo, incluyendo futuras versiones 2.2.x,
+no deben considerarse versiones estables hasta su publicación formal.
+
+Las auditorías de dependencias forman parte del mantenimiento
+del proyecto, pero no garantizan la ausencia absoluta de
+vulnerabilidades.
+
+La política de versionado se encuentra en
+[docs/releases.md](docs/releases.md).
 
 ## Reportar una vulnerabilidad de forma privada
 

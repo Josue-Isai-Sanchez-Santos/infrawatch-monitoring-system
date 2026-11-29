@@ -144,6 +144,7 @@ InfraWatch utiliza el esquema `MAJOR.MINOR.PATCH` para distinguir actualizacione
 | V1.0 | Desarrollo inicial del backend, modelos de infraestructura y funciones básicas de monitoreo. Hito histórico. |
 | V2.0 | Consolidación del dashboard, agente Python, Telegram, PostgreSQL, Docker Compose y WebSockets. Hito histórico. |
 | **v2.1.0** | Primera versión formal de la línea 2.1: mejoras de seguridad, permisos, validaciones, pruebas, CI y documentación. |
+| **v2.1.1** | Parche de seguridad de dependencias Symfony y validación de compatibilidad. |
 | v2.1.x | Correcciones de errores, parches de seguridad y actualizaciones compatibles. |
 | v2.2.0 y posteriores | Nuevas funcionalidades compatibles con los contratos públicos existentes. |
 | v3.0.0 | Cambios que rompan compatibilidad de interfaces, API, configuración o integraciones. |
@@ -178,7 +179,7 @@ El autor figura como contribuidor de **[XERJ Corpus Hub](https://hub.xerj.org/co
 
 - [SECURITY.md](SECURITY.md): versiones mantenidas y reporte **privado** de vulnerabilidades; nunca publicar claves, tokens, datos personales o exploits sin coordinar.
 - [CONTRIBUTING.md](CONTRIBUTING.md): ramas, desarrollo, estilo y pull requests.
-- [CHANGELOG.md](CHANGELOG.md): historial de V1.0 y V2.0, cambios de v2.1.0 y futuras versiones.
+- [CHANGELOG.md](CHANGELOG.md): historial de V1.0 y V2.0, cambios de la línea 2.1 y futuras versiones.
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): convivencia de colaboradores.
 - [LICENSE](LICENSE): MIT.
 

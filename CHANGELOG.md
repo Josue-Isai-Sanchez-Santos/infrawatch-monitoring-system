@@ -2,7 +2,7 @@
 
 Este documento registra la evolución de InfraWatch Monitoring System siguiendo las convenciones de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Semantic Versioning 2.0.0](https://semver.org/lang/es/).
 
-Las versiones V1.0 y V2.0 representan hitos históricos del desarrollo. **v2.1.0 es la primera versión formal prevista para publicación mediante GitHub Releases.**
+Las versiones V1.0 y V2.0 representan hitos históricos del desarrollo. **v2.1.0 es la primera versión formal publicada mediante GitHub Releases.**
 
 ---
 
@@ -10,13 +10,62 @@ Las versiones V1.0 y V2.0 representan hitos históricos del desarrollo. **v2.1.0
 
 ### Próximos cambios
 
-Las funcionalidades, correcciones y actualizaciones que se incorporen después de v2.1.0 se documentarán aquí antes de asignarles una versión.
+Las funcionalidades, correcciones y actualizaciones que se incorporen después de la última versión publicada se documentarán aquí antes de asignarles una versión.
 
 Las actualizaciones futuras seguirán estas reglas:
 
 - **PATCH (2.1.x):** correcciones de errores, parches de seguridad y actualizaciones compatibles.
 - **MINOR (2.x.0):** nuevas funcionalidades que mantengan la compatibilidad pública.
 - **MAJOR (3.0.0):** cambios incompatibles en API, configuración, integraciones o contratos públicos.
+
+---
+
+## [2.1.1] — 2026-11-29
+
+### Resumen
+
+Versión de mantenimiento y seguridad centrada en la actualización
+de dependencias Symfony y la validación de compatibilidad con
+InfraWatch v2.1.0.
+
+### Seguridad
+
+- Se actualiza `symfony/html-sanitizer` de 7.4.23 a 7.4.25.
+- Se actualiza `symfony/http-foundation` de 8.1.11 a 8.2.0.
+- Se actualiza `symfony/http-kernel` de 8.1.11 a 8.1.13.
+- Se actualiza `symfony/mailer` de 8.1.10 a 8.1.12.
+- Se actualiza `symfony/routing` de 8.1.11 a 8.1.12.
+
+### Modificado
+
+- Se incorpora `symfony/polyfill-deepclone` 1.43.2 como dependencia transitiva.
+- Se actualiza `backend/composer.lock`.
+- Se conservan las restricciones de dependencias directas de Composer.
+- No se introducen cambios en el esquema de base de datos ni en la API pública.
+
+### Pruebas y calidad
+
+- 82 pruebas PHP aprobadas con 606 aserciones.
+- Validación estricta de PHPUnit sin incidencias.
+- Validación de 116 archivos mediante Laravel Pint.
+- Compatibilidad comprobada con PHP 8.4.28.
+- Pruebas con SQLite en memoria y PostgreSQL 16.14.
+- Ejecución satisfactoria de las 12 migraciones existentes.
+- Compilación satisfactoria del frontend mediante Vite.
+- Validación HTTP de las rutas principales.
+- Verificación de la redirección de usuarios no autenticados.
+- Auditorías locales de Composer y npm sin vulnerabilidades reportadas.
+
+Los resultados anteriores corresponden a las validaciones locales
+realizadas durante la preparación de esta versión.
+
+### Documentación
+
+- Se actualiza la política de seguridad.
+- Se actualiza la documentación de versiones y releases.
+- Se incorporan las notas de lanzamiento de v2.1.1.
+
+Consulta las [notas de lanzamiento](docs/release-notes-v2.1.1.md).
 
 ---
 
@@ -195,4 +244,4 @@ La migración de Filament 3 a Filament 5 se evaluará como una actualización in
 
 La política de versiones está disponible en [docs/releases.md](docs/releases.md), y el procedimiento de reporte de vulnerabilidades en [SECURITY.md](SECURITY.md).
 
-**Publicación de v2.1.0:** este registro prepara la versión. La publicación se considerará completada cuando exista el tag `v2.1.0` y el GitHub Release correspondiente.
+**Publicación de v2.1.0:** la versión cuenta con su etiqueta Git y el GitHub Release correspondiente.
