@@ -12,9 +12,20 @@ InfraWatch adopta **Semantic Versioning 2.0.0** como política de versionado.
 
 - **V1.0:** primera etapa funcional del sistema, con Laravel, Filament, PostgreSQL y los modelos básicos de infraestructura. No se ha identificado un release oficial histórico.
 - **V2.0:** consolidación del monitoreo TCP, agente Python, dashboard, Telegram, roles, Docker Compose y actualizaciones mediante WebSocket. Se considera un hito funcional documentado, no un release histórico certificado.
-- **v2.1.0:** primera publicación formal prevista de la línea 2.1. Consolida correcciones de seguridad, protección de administradores, mejoras de historial, pruebas deterministas, auditorías de dependencias, integración continua y documentación técnica.
+- **v2.1.0:** primera publicación formal de la línea 2.1. Consolida correcciones de seguridad, protección de administradores, mejoras de historial, pruebas deterministas, auditorías de dependencias, integración continua y documentación técnica.
 
-La publicación de `v2.1.0` solo se considera completada cuando existe una etiqueta Git válida y el correspondiente release ha sido publicado en GitHub.
+La versión `v2.1.0` cuenta con una etiqueta Git y un [release oficial](https://github.com/Josue-Isai-Sanchez-Santos/infrawatch-monitoring-system/releases/tag/v2.1.0).
+
+### InfraWatch v2.1.1
+
+- **v2.1.1:** actualización PATCH de mantenimiento y seguridad.
+- Actualización de dependencias Symfony.
+- Sin nuevas funcionalidades ni migraciones.
+- Validaciones locales con SQLite, PostgreSQL, PHPUnit y Vite.
+- Su publicación formal requiere superar GitHub Actions y crear
+  la etiqueta correspondiente sobre el commit aprobado.
+
+Consulta las [notas de lanzamiento de v2.1.1](release-notes-v2.1.1.md).
 
 ### Política de versiones futuras
 
@@ -51,52 +62,45 @@ git log --oneline -- README.md
 
 Busca un commit **anterior a los cambios posteriores a V2.0**, con todas las características anunciadas en ese hito, y verifica su árbol. Nunca selecciones un commit únicamente por su fecha o por la etiqueta que desees crear. Si no puede determinarse con evidencia, no inventes el tag.
 
-### Publicación de InfraWatch v2.1.0
+## Procedimiento para publicar nuevas versiones
 
-La versión `v2.1.0` deberá etiquetar exclusivamente el commit de `master` que haya superado las verificaciones de integración continua y contenga el historial de cambios correspondiente.
+Cada versión deberá corresponder a un commit aprobado de `master`.
 
-Antes de crear el tag:
+### Preparación
 
-1. Fusionar el pull request de preparación del release.
-2. Comprobar que Backend CI, Python Agent CI y Gitleaks hayan terminado correctamente.
-3. Verificar que `composer audit --locked` y las demás auditorías no presenten problemas de seguridad pendientes de evaluación.
-4. Confirmar que `CHANGELOG.md` contiene la sección `2.1.0`.
-5. Sincronizar `master` y comprobar que el árbol de trabajo esté limpio.
-6. Crear una etiqueta anotada `v2.1.0` sobre el commit aprobado y publicarla en GitHub.
+1. Crear una rama independiente para la versión o corrección.
+2. Implementar los cambios previstos.
+3. Ejecutar las pruebas locales correspondientes.
+4. Actualizar CHANGELOG, documentación y notas de lanzamiento.
+5. Ejecutar las auditorías de dependencias.
+6. Crear un pull request hacia `master`.
 
-No deben agregarse commits funcionales a la versión después de crear el tag. Las correcciones posteriores deberán publicarse como `v2.1.1`, `v2.1.2` o la versión que corresponda según la política establecida.
+### Validación
 
-```bash
-# Reemplazar la variable con el SHA histórico realmente verificado:
-COMMIT_V2="<SHA-HISTORICO-VERIFICADO>"
-# Inspeccionar antes de crear la etiqueta:
-git show --stat "$COMMIT_V2"
-git show "$COMMIT_V2:README.md" | head -50
-# Confirmar que el tag aún no existe:
-git rev-parse --verify refs/tags/v2.0.0
-# Si devuelve que NO existe, recién entonces:
-git tag -a v2.0.0 "$COMMIT_V2" -m "InfraWatch Monitoring System V2.0"
-git show v2.0.0 --no-patch
-git push origin v2.0.0
-```
+Antes de publicar:
 
-**No ejecutes literalmente el bloque anterior sin sustituir `<SHA-HISTORICO-VERIFICADO>` y comprobar el resultado de `git rev-parse`.** Un fallo en esa verificación es el requisito para crear un tag nuevo, no para sobrescribir uno existente.
+- Backend CI debe finalizar correctamente.
+- Python Agent CI debe finalizar correctamente cuando corresponda.
+- Gitleaks debe finalizar correctamente.
+- No deben existir avisos de seguridad pendientes de evaluación.
+- El código y la documentación deben coincidir.
+- Los cambios incompatibles deben identificarse explícitamente.
 
-### Si decides lanzar el `master` actual como nueva versión
+### Etiquetado
 
-Después de confirmar Backend CI, Agent CI (si aplica) y Gitleaks, documentar cambios y verificar dependencias:
+Después de fusionar el pull request:
 
-```bash
-git switch master
-git pull --ff-only origin master
-git status -sb
-git tag --list 'v2.1.0'
-# Solo si no existe y el mantenedor decide formalizar v2.1.0:
-git tag -a v2.1.0 -m "InfraWatch Monitoring System V2.1.0"
-git push origin v2.1.0
-```
+1. Actualizar `master` desde el repositorio remoto.
+2. Verificar que el árbol de trabajo esté limpio.
+3. Confirmar el SHA aprobado.
+4. Comprobar que la etiqueta de destino no exista.
+5. Crear una etiqueta Git anotada sobre el commit aprobado.
+6. Publicar únicamente la nueva etiqueta.
 
-No llames `v2.0.0` a un `master` posterior al hito histórico. Si se adopta otra numeración, ajustar CHANGELOG y release notes de forma coherente.
+No deben sobrescribirse etiquetas publicadas.
+
+Las correcciones posteriores deberán recibir un nuevo número
+de versión de acuerdo con Semantic Versioning.
 
 ## Publicar GitHub Release
 
