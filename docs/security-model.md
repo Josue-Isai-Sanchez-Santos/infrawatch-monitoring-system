@@ -11,6 +11,7 @@
 | Crear alertas manualmente | No | No | No |
 | Eliminar alertas | Sí | No | No |
 | Gestionar usuarios | Sí | No | No |
+| Solicitar chequeo TCP desde Monitoring Control | Sí | No | No |
 | Eliminar usuarios en masa | No | No | No |
 | Crear/editar/eliminar métricas y chequeos en Filament | No | No | No |
 
@@ -37,3 +38,7 @@ Los recursos Filament no ofrecen páginas de creación/edición ni autorización
 ## Protección operativa
 
 Usar HTTPS/WSS, no exponer PostgreSQL, mantener `APP_DEBUG=false` en producción, segregar cuentas y claves, renovar tokens expuestos y contar con backups. El Compose de desarrollo publica puertos y no debe desplegarse públicamente sin rediseño. Ver [SECURITY.md](../SECURITY.md) y [configuración](configuration.md).
+
+## Control de Monitoreo
+
+La acción manual comprueba permisos del administrador en el servidor, además de restringir su visibilidad. El panel no controla procesos del host ni agentes remotos. El Compose de desarrollo limita PostgreSQL a localhost, pero no constituye un despliegue endurecido.

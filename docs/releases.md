@@ -22,8 +22,9 @@ La versión `v2.1.0` cuenta con una etiqueta Git y un [release oficial](https://
 - Actualización de dependencias Symfony.
 - Sin nuevas funcionalidades ni migraciones.
 - Validaciones locales con SQLite, PostgreSQL, PHPUnit y Vite.
-- Su publicación formal requiere superar GitHub Actions y crear
-  la etiqueta correspondiente sobre el commit aprobado.
+- Versión formal publicada el 29 de noviembre de 2026 (UTC).
+- Commit asociado al tag: `d56e0a68757b167d5b8bb857e0b593f49032f210`.
+- [Release oficial v2.1.1](https://github.com/Josue-Isai-Sanchez-Santos/infrawatch-monitoring-system/releases/tag/v2.1.1).
 
 Consulta las [notas de lanzamiento de v2.1.1](release-notes-v2.1.1.md).
 
@@ -61,6 +62,56 @@ git log --oneline -- README.md
 ```
 
 Busca un commit **anterior a los cambios posteriores a V2.0**, con todas las características anunciadas en ese hito, y verifica su árbol. Nunca selecciones un commit únicamente por su fecha o por la etiqueta que desees crear. Si no puede determinarse con evidencia, no inventes el tag.
+
+## Versiones verificadas
+
+### v2.1.0
+
+Primera publicación formal del proyecto, publicada el 26 de
+noviembre de 2026 (UTC).
+
+- Tag: `v2.1.0`.
+- Commit: `52a5eeb7fe953c2e6b0e92949fa83a10a78589c0`.
+- [Notas de lanzamiento](release-notes-v2.1.0.md).
+
+### v2.1.1
+
+Parche de seguridad publicado el 29 de noviembre de 2026 (UTC).
+
+- Tag: `v2.1.1`.
+- Commit: `d56e0a68757b167d5b8bb857e0b593f49032f210`.
+- [Notas de lanzamiento](release-notes-v2.1.1.md).
+
+Los tags publicados no deben modificarse ni reutilizarse.
+
+## Preparación de InfraWatch v2.2.0
+
+El candidato cuenta con validación local del backend, agente y servicios Docker. La revisión de navegador fue confirmada por el operador; la publicación formal requiere las comprobaciones CI aplicables.
+
+### Alcance
+
+- Rediseño del panel Monitoring Control.
+- Worker dedicado para la cola `monitoring`.
+- Ejecución automática mediante Docker Scheduler.
+- Protección frente a ejecuciones TCP simultáneas.
+- Administración independiente de agentes Python.
+- Integración de las actualizaciones seleccionadas de Dependabot.
+- Conservación de los parches Symfony de v2.1.1.
+
+### Requisitos específicos de publicación
+
+1. Verificar los archivos de bloqueo de Composer y npm.
+2. Validar el Scheduler y los trabajos manuales.
+3. Comprobar la autorización del panel.
+4. Ejecutar pruebas de concurrencia con PostgreSQL.
+5. Validar Reverb, Echo y Pusher.
+6. Ejecutar PHPUnit, Pint y las pruebas del agente Python.
+7. Completar las auditorías de dependencias.
+8. Finalizar CHANGELOG y notas de lanzamiento.
+9. Aprobar las verificaciones CI correspondientes.
+10. Crear el tag únicamente sobre el commit aprobado de master.
+
+Consulta las [notas de lanzamiento de v2.2.0](release-notes-v2.2.0.md).
 
 ## Procedimiento para publicar nuevas versiones
 

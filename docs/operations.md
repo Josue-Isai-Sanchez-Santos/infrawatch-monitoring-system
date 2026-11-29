@@ -20,7 +20,7 @@ docker compose --env-file .env.docker logs --tail=100 reverb
 docker compose --env-file .env.docker exec app php artisan monitor:services
 ```
 
-El monitor comprueba conexiones TCP según los servicios registrados, crea un `service_check` por revisión, abre/resuelve alertas y emite un evento de dashboard. No modifica estado ni última comunicación del agente. El scheduler ejecuta la supervisión cada minuto con un mutex en BD.
+El monitor comprueba conexiones TCP según los servicios registrados, crea un `service_check` por revisión, abre/resuelve alertas y emite un evento de dashboard. No modifica estado ni última comunicación del agente. El Scheduler ejecuta la supervisión cada minuto. Para una solicitud manual desde el panel, usa Control de Monitoreo como administrador; el worker consume `monitoring`. Ambos caminos comparten el advisory lock PostgreSQL.
 
 ## Retención del historial
 
@@ -64,3 +64,13 @@ Actualiza solo dependencias compatibles y prueba los resultados; Dependabot prop
 ## Despliegue público: no listo con Compose de desarrollo
 
 Necesita, como mínimo, PHP-FPM y proxy inverso con HTTPS, WebSocket seguro, puerto PostgreSQL no expuesto, `APP_DEBUG=false`, políticas de secretos y recuperación, monitorización del propio servicio y backups automatizados. No afirmes que un puerto local accesible significa que existe una configuración segura de producción.
+
+## Estado del monitoreo manual
+
+```bash
+docker compose --env-file .env.docker ps -a
+docker compose --env-file .env.docker logs --tail=100 init scheduler monitoring-worker broadcast-worker
+docker compose --env-file .env.docker exec app php artisan queue:failed
+```
+
+La notificación del panel indica encolado, no finalización. Si un trabajo permanece reservado, revisa sus logs y la política de recuperación antes de intervenir. No borres indiscriminadamente trabajos o bloqueos. Los indicadores del panel no equivalen a la salud de los contenedores.

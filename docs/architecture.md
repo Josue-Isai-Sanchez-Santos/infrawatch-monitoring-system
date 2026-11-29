@@ -23,7 +23,9 @@ El sistema está formado por backend Laravel 13, panel Filament 3, PostgreSQL 16
                   |                              |
               [Dashboard Filament y widgets] <---+
 
-         [Scheduler] -> [monitor:services] -> [TcpServiceChecker]
+         [Scheduler] ----+
+                        +--> [monitor:services / advisory lock] -> [TcpServiceChecker]
+         [Admin -> monitoring -> monitoring-worker] --^
                               |
                         [service_checks]
                               |
@@ -55,8 +57,10 @@ Tablas principales: `users`, `monitored_hosts`, `monitored_services`, `host_metr
 
 - `monitor:services`: cada minuto, `withoutOverlapping(10)`.
 - `monitor:cleanup`: diariamente a las 03:00, días tomados de `config/monitoring.php`, `withoutOverlapping()`.
-- Mutex compartido del scheduler en la caché **database** para evitar duplicados entre procesos.
-- `queue`: cola `default`; `broadcast-worker`: cola `broadcasts`.
+- `MonitoringLock::TCP`: advisory lock transaccional PostgreSQL compartido entre el Scheduler y el trabajo manual; `withoutOverlapping(10)` es una defensa adicional del Scheduler.
+- `queue`: cola `default`; `broadcast-worker`: cola `broadcasts`; `monitoring-worker`: cola `monitoring`.
+- `ManualTcpMonitoringDispatcher` serializa solicitudes y comprueba trabajos pendientes o reservados antes de insertar otro.
+- `init` instala dependencias y aplica migraciones antes de iniciar los servicios PHP.
 
 ## Seguridad y límites
 

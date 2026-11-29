@@ -31,3 +31,7 @@
 ## Criterios para considerar una mejora lista
 
 Debe incluir diseño de seguridad, límites y compatibilidad, implementación, test reproducible, revisión de formato, actualización de documentación y CI satisfactoria. Ninguna propuesta de esta lista habilita automáticamente cambios de infraestructura en producción.
+
+## Alcance implementado en v2.2.0
+
+El candidato integra Monitoring Control, cola manual, exclusión mutua PostgreSQL, deduplicación, inicialización Docker y grupos Dependabot. Consultar [CHANGELOG](../CHANGELOG.md) y [notas de versión](release-notes-v2.2.0.md). Permanecen pendientes de etapas futuras la migración Filament, configuración de producción, escalabilidad del monitor, pruebas de carga y mejoras de protocolos.

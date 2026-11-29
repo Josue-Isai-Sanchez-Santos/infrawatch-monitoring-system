@@ -2,7 +2,7 @@
 
 ## Estado conocido
 
-Una ejecución local entregada durante la revisión de noviembre de 2026 terminó con **82 tests PHP, 606 aserciones y 15 tests Python** aprobados. Es una fotografía de esa ejecución, no una garantía sobre cualquier nuevo commit. GitHub Actions puede detectar vulnerabilidades recién publicadas incluso después de una auditoría local limpia.
+La validación local de v2.2.0 aprobó **96 tests PHP** (659 aserciones con PostgreSQL y 661 con SQLite), **15 tests Python** y **122 archivos Pint**. Las auditorías Composer y npm no reportaron vulnerabilidades en esa ejecución. Es una fotografía de esa ejecución, no una garantía sobre cualquier nuevo commit. GitHub Actions puede detectar vulnerabilidades recién publicadas incluso después de una auditoría local limpia.
 
 ## Pruebas del backend
 
@@ -13,7 +13,7 @@ docker compose --env-file .env.docker exec app composer validate --strict
 docker compose --env-file .env.docker exec app composer audit --locked --no-interaction
 docker compose --env-file .env.docker exec \
   -e APP_ENV=testing -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: \
-  -e DB_URL= -e QUEUE_CONNECTION=sync -e BROADCAST_CONNECTION=null \
+  -e DB_URL= -e QUEUE_CONNECTION=sync -e 'BROADCAST_CONNECTION="null"' \
   app php artisan test
 ```
 
@@ -44,6 +44,9 @@ Comprueban reintentos HTTP, SSL, token/red, idempotencia, SIGTERM, rotación de 
 | `UserAdministrationSecurityTest.php` | Protección de administradores |
 | `QueuedBroadcastTest.php`, `DashboardUpdatedPayloadTest.php` | Cola/evento de realtime |
 | `TelegramQueueTest.php` | HTTP simulado, fallos y reintentos |
+| `TcpMonitoringQueueTest.php` | Bloqueo compartido, deduplicación y trabajo TCP |
+| `MonitoringControlTest.php` | Autorización y acciones del panel |
+| `MonitoringComposeConfigurationTest.php` | Worker y configuración Compose |
 
 ## Workflows
 
@@ -62,3 +65,7 @@ Todos los workflows deben solicitar permisos mínimos de GitHub. El éxito de un
 - Falla solo PostgreSQL en CI: investigar migraciones, locks, SQL no portable y transacciones.
 
 Ver [troubleshooting](troubleshooting.md) para operaciones más amplias.
+
+## Integración real de v2.2.0
+
+En un proyecto Docker y una base PostgreSQL independientes se verificaron `init`, rutas HTTP, exclusión entre conexiones, un trabajo manual, suscripción y recepción de un evento Reverb y ciclos automáticos cada minuto. Adicionalmente, el operador confirmó la conexión Echo/Pusher, recepción del evento y recarga del dashboard en el navegador. El resultado de CI debe verificarse en el SHA aprobado. Nunca ejecutar `RefreshDatabase` contra una base operativa.

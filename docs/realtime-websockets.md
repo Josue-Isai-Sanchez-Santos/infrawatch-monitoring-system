@@ -48,3 +48,7 @@ Prueba funcional: crea una lectura de agente válida en laboratorio, comprueba l
 - En producción, proxy inverso y WSS con políticas adecuadas; el Compose de desarrollo no constituye una configuración endurecida.
 
 Pruebas relacionadas: `QueuedBroadcastTest`, `DashboardUpdatedPayloadTest`. Más información en [arquitectura](architecture.md), [seguridad](../SECURITY.md).
+
+## Validación v2.2.0
+
+Reverb 1.14.0, Echo 2.6.3 y Pusher JS 8.6.0. Se comprobó la recepción real de `dashboard.updated` (`type=services_checked`) mediante un cliente de protocolo WebSocket; la compilación Vite fue satisfactoria. Para validar el navegador, conservar los registros de DevTools, revisar la conexión WS y verificar que el dashboard recibe el evento y se recarga. Las páginas de edición no deben recargarse automáticamente.

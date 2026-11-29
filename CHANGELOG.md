@@ -20,6 +20,29 @@ Las actualizaciones futuras seguirán estas reglas:
 
 ---
 
+## [2.2.0] — Candidato preparado el 2026-11-29
+
+### Añadido y modificado
+
+- Monitoring Control exclusivamente para administradores, sin iniciar o detener procesos desde la web.
+- Cola `monitoring`, worker dedicado y deduplicación de solicitudes.
+- Advisory lock transaccional PostgreSQL compartido entre Scheduler y ejecución manual.
+- Servicio `init` para Composer y migraciones; arranque coordinado de servicios PHP.
+- PostgreSQL restringido a localhost; grupos de actualización menor y parche en Dependabot.
+- Reverb 1.14.0, Tinker 3.2.0, Pao 1.1.6, Collision 8.9.6, Echo 2.6.3, Pusher 8.6.0, Tailwind 4.3.5 y Vite 8.3.8. Se conserva el parche Symfony de v2.1.1.
+
+### Validación local
+
+- PHPUnit: 96 pruebas, 659 aserciones en PostgreSQL y 661 en SQLite.
+- Agente: 15 pruebas; Pint: 122 archivos.
+- Auditorías Composer/npm sin avisos reportados, compilación Vite correcta.
+- Docker, exclusión mutua, cola manual, Reverb y Scheduler real comprobados.
+- Integración Echo/Pusher en navegador confirmada por el operador; CI del candidato pendiente de confirmación.
+
+Consulta [notas de lanzamiento v2.2.0](docs/release-notes-v2.2.0.md).
+
+---
+
 ## [2.1.1] — 2026-11-29
 
 ### Resumen
@@ -244,4 +267,4 @@ La migración de Filament 3 a Filament 5 se evaluará como una actualización in
 
 La política de versiones está disponible en [docs/releases.md](docs/releases.md), y el procedimiento de reporte de vulnerabilidades en [SECURITY.md](SECURITY.md).
 
-**Publicación de v2.1.0:** la versión cuenta con su etiqueta Git y el GitHub Release correspondiente.
+**Publicación de v2.1.0:** release y tag anotado publicados el 26 de noviembre de 2026 (UTC), asociados al commit `52a5eeb7fe953c2e6b0e92949fa83a10a78589c0`. [Ver release](https://github.com/Josue-Isai-Sanchez-Santos/infrawatch-monitoring-system/releases/tag/v2.1.0).

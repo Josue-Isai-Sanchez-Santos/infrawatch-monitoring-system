@@ -28,6 +28,21 @@ cp .env.docker.example .env.docker
 
 Haz estas copias **solo en una instalación nueva**. En instalaciones existentes preserva `.env` y `.env.docker`. Cambia la contraseña de PostgreSQL y los secretos de Reverb del archivo `.env.docker`; no reutilices los valores públicos de ejemplo. En el entorno del proyecto, los contenedores usan `DB_HOST=postgres` y la contraseña de `.env.docker`. Fuera del contenedor, Laravel puede usar `127.0.0.1` y requiere credenciales que correspondan a una cuenta existente.
 
+### Clave de aplicación
+
+En una instalación nueva, si `.env` contiene exactamente `APP_KEY=` sin valor, genera la clave antes de arrancar:
+
+```bash
+if grep -qx 'APP_KEY=' .env; then
+  KEY=$(openssl rand -base64 32) &&
+    sed -i "s|^APP_KEY=$|APP_KEY=base64:$KEY|" .env
+  unset KEY
+fi
+chmod 600 .env .env.docker
+```
+
+Si ya existe una clave, consérvala. Si el formato no coincide, revisa el archivo en privado. `init` instala Composer y aplica migraciones antes de arrancar la aplicación.
+
 ## 3. Levantar contenedores
 
 ```bash
@@ -36,12 +51,11 @@ docker compose --env-file .env.docker up -d --build
 docker compose --env-file .env.docker ps
 ```
 
-Si no arranca, consulta `docker compose --env-file .env.docker logs --tail=100 app postgres vite` y [diagnóstico](troubleshooting.md).
+Si no arranca, consulta `docker compose --env-file .env.docker logs --tail=100 init app postgres vite` y [diagnóstico](troubleshooting.md).
 
-## 4. Generar clave, comprobar BD, crear cuenta
+## 4. Comprobar BD y crear cuenta
 
 ```bash
-docker compose --env-file .env.docker exec app php artisan key:generate
 docker compose --env-file .env.docker exec app php artisan migrate:status
 docker compose --env-file .env.docker exec app php artisan make:filament-user
 ```

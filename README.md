@@ -60,6 +60,14 @@ InfraWatch registra hosts y servicios, comprueba conectividad de **puertos TCP**
 
 El monitor TCP obtiene cada servicio y utiliza `TcpServiceChecker`; las pruebas reemplazan ese componente por un simulador, evitando puertos reales. El monitor TCP no modifica el estado de conexión del agente ni `last_seen_at` de los hosts. Más información: [arquitectura](docs/architecture.md), [modelo de datos](docs/data-model.md), [monitor TCP](docs/tcp-monitoring.md).
 
+## Control de monitoreo en Docker (v2.2.0)
+
+La automatización utiliza exclusivamente el servicio Docker `scheduler`; el panel de Filament no inicia ni termina procesos Linux. Un administrador puede **solicitar un chequeo TCP manual** que se despacha a la cola `monitoring` y es procesado por el contenedor `monitoring-worker`. Un advisory lock transaccional de PostgreSQL evita ejecuciones simultáneas; las solicitudes pendientes o reservadas se deduplican antes de encolar.
+
+Los agentes Python se ejecutan en cada host monitoreado, fuera del contenedor Laravel. El panel muestra indicadores de lecturas recientes, **no** el estado de los contenedores. Para inspeccionar el Scheduler y los workers utiliza Docker Compose en el servidor.
+
+Consulta [Control de Monitoreo](docs/monitoring-control.md) y [notas de v2.2.0](docs/release-notes-v2.2.0.md).
+
 ## Inicio rápido con Docker Compose (desarrollo)
 
 **Requisitos:** Git, Docker con Compose v2 y espacio para imágenes, dependencias y el volumen de PostgreSQL. No ejecutes esta configuración directamente en Internet: usa `php artisan serve`, `APP_DEBUG=true` y publica puertos pensados para laboratorio.
@@ -74,11 +82,12 @@ cp .env.docker.example .env.docker
 
 **Antes de iniciar:** modifica `.env.docker` y usa una contraseña local única (`DB_PASSWORD`) y tres identificadores/secretos de Reverb propios. `.env.example` contiene credenciales **desechables**, no credenciales de producción. Laravel dentro de Docker usa `DB_HOST=postgres` por su configuración de Compose; Laravel fuera de Docker usa `127.0.0.1`. No supongas que ambas contraseñas coinciden. Mantén `.env` y `.env.docker` fuera de Git.
 
+Antes de arrancar, configura una `APP_KEY` en `.env` únicamente si está vacía (ver [instalación](docs/installation.md)); conserva las claves existentes. `init` instala dependencias y aplica migraciones pendientes. PostgreSQL queda publicado solo en localhost.
+
 ```bash
 # Desde backend/
 docker compose --env-file .env.docker config --quiet
 docker compose --env-file .env.docker up -d --build
-docker compose --env-file .env.docker exec app php artisan key:generate
 docker compose --env-file .env.docker exec app php artisan make:filament-user
 ```
 
@@ -118,7 +127,7 @@ docker compose --env-file .env.docker exec app ./vendor/bin/pint --test
 docker compose --env-file .env.docker exec app composer audit --locked --no-interaction
 ```
 
-En el entorno local del proyecto se registraron **82 pruebas PHP (606 aserciones) y 15 pruebas del agente aprobadas** durante la revisión de noviembre de 2026. Son un resultado histórico, **no una garantía de que cualquier commit futuro pase**. La CI emplea PostgreSQL para las pruebas de Laravel; localmente también se pueden ejecutar con SQLite en memoria. [Guía de pruebas y CI](docs/testing-ci.md).
+Durante la validación local de v2.2.0 se aprobaron **96 pruebas PHP** (659 aserciones en PostgreSQL, 661 en SQLite), **15 pruebas Python** y **122 archivos Pint**. Son un resultado histórico, **no una garantía de que cualquier commit futuro pase**. La CI emplea PostgreSQL para las pruebas de Laravel; localmente también se pueden ejecutar con SQLite en memoria. [Guía de pruebas y CI](docs/testing-ci.md).
 
 ## Permisos esenciales
 
@@ -128,6 +137,7 @@ En el entorno local del proyecto se registraron **82 pruebas PHP (606 aserciones
 | Crear/editar hosts y servicios | Sí | Sí | No |
 | Resolver alertas | Sí | Sí | No |
 | Gestionar usuarios | Sí | No | No |
+| Solicitar chequeo TCP desde Monitoring Control | Sí | No | No |
 | Eliminar hosts o servicios | Sí | No | No |
 | Crear/editar/eliminar métricas y chequeos desde Filament | No | No | No |
 | Eliminación masiva de usuarios | No | No | No |
@@ -146,7 +156,8 @@ InfraWatch utiliza el esquema `MAJOR.MINOR.PATCH` para distinguir actualizacione
 | **v2.1.0** | Primera versión formal de la línea 2.1: mejoras de seguridad, permisos, validaciones, pruebas, CI y documentación. |
 | **v2.1.1** | Parche de seguridad de dependencias Symfony y validación de compatibilidad. |
 | v2.1.x | Correcciones de errores, parches de seguridad y actualizaciones compatibles. |
-| v2.2.0 y posteriores | Nuevas funcionalidades compatibles con los contratos públicos existentes. |
+| **v2.2.0** | Monitoring Control, worker TCP, bloqueo transaccional, inicialización Docker y dependencias compatibles. Consultar Releases para confirmar publicación. |
+| v2.x posteriores | Nuevas funcionalidades compatibles con los contratos públicos existentes. |
 | v3.0.0 | Cambios que rompan compatibilidad de interfaces, API, configuración o integraciones. |
 
 Las actualizaciones de Dependabot se revisarán mediante pull requests y pruebas automatizadas. Una actualización de dependencia no implica automáticamente un cambio de versión mayor de InfraWatch.
