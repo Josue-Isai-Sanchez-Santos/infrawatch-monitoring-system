@@ -25,6 +25,8 @@ class RunTcpMonitoring implements ShouldQueue
 
     public int $timeout = 880;
 
+    public bool $failOnTimeout = true;
+
     public function __construct()
     {
         $this->onConnection('database');

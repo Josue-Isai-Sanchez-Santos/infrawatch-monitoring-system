@@ -15,6 +15,10 @@ class MonitoringComposeConfigurationTest extends TestCase
         $this->assertStringContainsString('  monitoring-worker:', $compose);
         $this->assertStringContainsString('--queue=monitoring', $compose);
         $this->assertStringContainsString('DB_QUEUE_RETRY_AFTER: "960"', $compose);
+        $this->assertStringContainsString('  init:', $compose);
+        $this->assertSame(1, substr_count($compose, 'composer install'));
+        $this->assertSame(6, substr_count($compose, 'condition: service_completed_successfully'));
+        $this->assertStringContainsString('127.0.0.1:5432:5432', $compose);
     }
 
     public function test_web_page_does_not_manage_processes_or_docker_socket(): void

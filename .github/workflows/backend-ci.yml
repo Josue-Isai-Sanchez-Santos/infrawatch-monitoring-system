@@ -55,6 +55,7 @@ jobs:
       CACHE_STORE: array
       SESSION_DRIVER: array
       QUEUE_CONNECTION: sync
+      BROADCAST_CONNECTION: '"null"'
       MAIL_MAILER: array
 
     steps:
@@ -111,8 +112,15 @@ jobs:
       - name: Run database migrations
         run: php artisan migrate --force
 
-      - name: Run tests
-        run: php artisan test
+      - name: Run PostgreSQL tests
+        run: vendor/bin/phpunit --display-all-issues --fail-on-all-issues
+
+      - name: Run SQLite tests
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          DB_URL: ''
+        run: vendor/bin/phpunit --display-all-issues --fail-on-all-issues
 
       - name: Check registered routes
         run: php artisan route:list

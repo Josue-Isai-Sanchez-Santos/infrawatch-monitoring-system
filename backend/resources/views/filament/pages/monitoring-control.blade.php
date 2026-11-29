@@ -36,9 +36,9 @@
                     Los chequeos automáticos los ejecuta exclusivamente el servicio <code>scheduler</code>.
                 </p>
                 <p>
-                    Las ejecuciones automáticas y manuales comparten un bloqueo en PostgreSQL
-                    para evitar chequeos TCP simultáneos. Si el monitoreo está en curso,
-                    una nueva petición puede quedar omitida sin alterar el trabajo anterior.
+                    Las ejecuciones automáticas y manuales comparten un bloqueo transaccional
+                    en PostgreSQL, sin caducidad fija. Si hay otro ciclo en curso, el nuevo
+                    intento se omite. Solo se admite un trabajo manual pendiente o en ejecución.
                 </p>
             </div>
         </x-filament::section>

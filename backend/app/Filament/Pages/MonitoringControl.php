@@ -2,9 +2,9 @@
 
 namespace App\Filament\Pages;
 
-use App\Jobs\RunTcpMonitoring;
 use App\Models\MonitoredHost;
 use App\Models\ServiceCheck;
+use App\Services\ManualTcpMonitoringDispatcher;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -47,7 +47,15 @@ class MonitoringControl extends Page
         // ocultar botones nunca sustituye comprobar permisos.
         abort_unless(static::canAccess(), 403);
 
-        RunTcpMonitoring::dispatch();
+        if (! app(ManualTcpMonitoringDispatcher::class)->request()) {
+            Notification::make()
+                ->title('No se agregó otro chequeo')
+                ->body('Ya existe una solicitud pendiente o se está procesando otra solicitud.')
+                ->warning()
+                ->send();
+
+            return;
+        }
 
         Notification::make()
             ->title('Chequeo TCP solicitado')

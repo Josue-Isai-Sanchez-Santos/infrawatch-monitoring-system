@@ -15,7 +15,7 @@ En InfraWatch, **Docker Compose administra los procesos** y **Filament administr
                                            |
                                            | php artisan monitor:services
                                            v
-                               [bloqueo PostgreSQL/cache_locks]
+                               [advisory lock transaccional PostgreSQL]
                                            ^
                                            |
                        [contenedor scheduler: schedule:work]
@@ -32,11 +32,13 @@ En InfraWatch, **Docker Compose administra los procesos** y **Filament administr
 
 ## Bloqueos
 
-`monitor:services` adquiere `Cache::store('database')->lock('infrawatch:tcp-services', 900)`, antes de leer servicios. Este lock es común al scheduler y al trabajo manual y se libera con `finally`. Si otro chequeo ya posee el bloqueo, el segundo intento termina sin comprobar servicios.
+`monitor:services` utiliza `MonitoringLock::TCP`, un advisory lock transaccional de PostgreSQL sin caducidad fija. Scheduler y worker manual comparten la misma clave; si otro ciclo posee el bloqueo, el intento se omite. PostgreSQL libera el bloqueo al confirmar o revertir la transacción. SQLite conserva un bloqueo de caché para pruebas locales, con una caducidad de 900 segundos.
+
+`ManualTcpMonitoringDispatcher` utiliza otra clave de bloqueo para serializar solicitudes y comprueba la tabla `jobs`: si existe un trabajo en la cola `monitoring`, pendiente o reservado, no agrega otro. La inserción utiliza la misma base de datos y no se difiere hasta después del commit.
 
 La protección `Schedule::withoutOverlapping(10)` permanece como defensa adicional para ejecuciones automáticas; **no sustituye** al lock compartido con los trabajos manuales.
 
-Limitación: si un chequeo excediera los 900 segundos, el bloqueo podría caducar antes de terminar. Se debe dimensionar la duración según número de servicios y tiempos de espera, y revisar la segmentación para inventarios mayores. La cola no ofrece seguimiento individual del resultado final en el panel; la notificación confirma **encolado**, no ejecución final.
+Limitaciones: un ciclo completo mantiene una transacción abierta; inventarios grandes pueden aumentar la contención y la duración. El trabajo manual tiene timeout de 880 segundos y un intento; el scheduler no tiene ese timeout. Si el worker se interrumpe, el trabajo reservado puede permanecer hasta el plazo de recuperación de la cola. No borrar trabajos ni bloqueos indiscriminadamente. El panel confirma encolado o informa que no agregó otro trabajo, no certifica la ejecución final.
 
 ## Instalar y validar (desarrollo)
 
@@ -44,10 +46,12 @@ Desde `backend/`:
 
 ```bash
 docker compose --env-file .env.docker config --quiet
-docker compose --env-file .env.docker up -d --build monitoring-worker scheduler queue broadcast-worker app reverb
+docker compose --env-file .env.docker up -d --build
 docker compose --env-file .env.docker ps
 docker compose --env-file .env.docker logs --tail=100 monitoring-worker scheduler
 ```
+
+El servicio `init` ejecuta Composer y las migraciones una sola vez durante el arranque coordinado. Debe existir un `.env` válido con su `APP_KEY` antes de iniciar la aplicación. PostgreSQL publica el puerto 5432 únicamente en localhost. No ejecutes `composer install` mientras los procesos PHP comparten el directorio de dependencias.
 
 No borres volúmenes: **no ejecutes** `docker compose down -v`, ni `php artisan migrate:fresh` en una base con datos valiosos.
 
@@ -89,7 +93,8 @@ Los nuevos archivos `MonitoringControlTest.php`, `TcpMonitoringQueueTest.php` y 
 - operación del botón `run_tcp_once` vía Livewire con `Queue::fake()`;
 - ausencia de botones antiguos de start/stop del Scheduler/agente;
 - trabajo real que ejecuta el comando con checker TCP simulado;
-- bloqueo compartido que evita ejecución paralela;
+- bloqueo compartido, contención entre sesiones PostgreSQL y liberación ante excepciones;
+- rechazo de solicitudes duplicadas pendientes y reservadas;
 - presencia del servicio `monitoring-worker` en Compose;
 - información reciente de agentes sin consultar tokens secretos.
 
@@ -97,6 +102,6 @@ Además de PHPUnit, el funcionamiento real de la cola debe comprobarse en Docker
 
 ## Riesgos no resueltos por esta mejora
 
-El Compose original sigue siendo un entorno de **desarrollo**, con `APP_DEBUG=true`, publicación de puertos y PostgreSQL 16 sin endurecimiento de red. No exponerlo a Internet sin un despliegue de producción independiente.
+El Compose sigue siendo un entorno de **desarrollo**, con `APP_DEBUG=true` y publicación de los puertos de la aplicación. PostgreSQL 16 queda limitado a localhost desde el anfitrión. No exponerlo a Internet sin un despliegue de producción independiente.
 
 Referencias: [Laravel Queue](https://laravel.com/docs/13.x/queues), [Laravel Cache Locks](https://laravel.com/docs/13.x/cache#atomic-locks), [Filament 3 Actions Testing](https://filamentphp.com/docs/3.x/actions/testing), [Docker Compose](https://docs.docker.com/reference/cli/docker/compose/).

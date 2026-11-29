@@ -7,10 +7,10 @@ use App\Jobs\SendTelegramAlert;
 use App\Models\Alert;
 use App\Models\MonitoredService;
 use App\Models\ServiceCheck;
+use App\Services\MonitoringLock;
 use App\Services\TcpServiceChecker;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Cache;
 
 class CheckMonitoredServices extends Command
 {
@@ -20,21 +20,15 @@ class CheckMonitoredServices extends Command
 
     public function handle(TcpServiceChecker $tcpServiceChecker): int
     {
-        // Bloqueo común para la ejecución del Scheduler y los jobs manuales.
-        // El almacén database se comparte entre contenedores, a diferencia de array.
-        $lock = Cache::store('database')->lock('infrawatch:tcp-services', 900);
+        return app(MonitoringLock::class)->run(
+            MonitoringLock::TCP,
+            fn (): int => $this->checkServices($tcpServiceChecker),
+            function (): int {
+                $this->warn('Hay otro chequeo TCP en curso. Se omite esta ejecución.');
 
-        if (! $lock->get()) {
-            $this->warn('Hay otro chequeo TCP en curso. Se omite esta ejecución.');
-
-            return self::SUCCESS;
-        }
-
-        try {
-            return $this->checkServices($tcpServiceChecker);
-        } finally {
-            $lock->release();
-        }
+                return self::SUCCESS;
+            }
+        );
     }
 
     private function checkServices(TcpServiceChecker $tcpServiceChecker): int

@@ -1,10 +1,52 @@
 services:
+  init:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    restart: "no"
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+    environment:
+      APP_ENV: local
+      APP_DEBUG: true
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: "${DB_DATABASE:-infrawatch}"
+      DB_USERNAME: "${DB_USERNAME:-infrawatch_user}"
+      DB_PASSWORD: "${DB_PASSWORD:?Define DB_PASSWORD in .env.docker}"
+      CACHE_STORE: array
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: database
+      TELEGRAM_ENABLED: "${TELEGRAM_ENABLED:-false}"
+      TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN:-}"
+      TELEGRAM_CHAT_ID: "${TELEGRAM_CHAT_ID:-}"
+      MONITORING_HISTORY_RETENTION_DAYS: "${MONITORING_HISTORY_RETENTION_DAYS:-30}"
+      BROADCAST_CONNECTION: reverb
+      REVERB_APP_ID: "${REVERB_APP_ID:?Define REVERB_APP_ID in .env.docker}"
+      REVERB_APP_KEY: "${REVERB_APP_KEY:?Define REVERB_APP_KEY in .env.docker}"
+      REVERB_APP_SECRET: "${REVERB_APP_SECRET:?Define REVERB_APP_SECRET in .env.docker}"
+      REVERB_HOST: reverb
+      REVERB_PORT: 8080
+      REVERB_SCHEME: http
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -ec "
+      composer install --no-interaction --prefer-dist --optimize-autoloader &&
+      php artisan config:clear &&
+      php artisan migrate --force
+      "
+
   app:
     build:
       context: .
       dockerfile: docker/php/Dockerfile
     container_name: infrawatch_app
     restart: unless-stopped
+    stop_grace_period: 60s
     working_dir: /var/www/html
     ports:
       - "8000:8000"
@@ -34,16 +76,13 @@ services:
       REVERB_PORT: 8080
       REVERB_SCHEME: http
     depends_on:
+      init:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       vite:
         condition: service_healthy
-    command: >
-      sh -c "
-      composer install &&
-      php artisan migrate --force &&
-      php artisan serve --host=0.0.0.0 --port=8000 --no-reload
-      "
+    command: ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000", "--no-reload"]
 
   scheduler:
     build:
@@ -51,6 +90,7 @@ services:
       dockerfile: docker/php/Dockerfile
     container_name: infrawatch_scheduler
     restart: unless-stopped
+    stop_grace_period: 60s
     working_dir: /var/www/html
     volumes:
       - ./:/var/www/html
@@ -78,15 +118,13 @@ services:
       REVERB_PORT: 8080
       REVERB_SCHEME: http
     depends_on:
+      init:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       app:
         condition: service_started
-    command: >
-      sh -c "
-      composer install &&
-      php artisan schedule:work
-      "
+    command: ["php", "artisan", "schedule:work"]
 
   queue:
     build:
@@ -95,6 +133,7 @@ services:
 
     container_name: infrawatch_queue
     restart: unless-stopped
+    stop_grace_period: 60s
     working_dir: /var/www/html
 
     volumes:
@@ -120,21 +159,14 @@ services:
       TELEGRAM_CHAT_ID: "${TELEGRAM_CHAT_ID:-}"
 
     depends_on:
+      init:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       app:
         condition: service_started
 
-    command: >
-      sh -c "
-      composer install &&
-      php artisan queue:work database
-      --queue=default
-      --sleep=3
-      --tries=3
-      --timeout=30
-      --verbose
-      "
+    command: ["php", "artisan", "queue:work", "database", "--queue=default", "--sleep=3", "--tries=3", "--timeout=30", "--verbose"]
 
   broadcast-worker:
     build:
@@ -143,6 +175,7 @@ services:
 
     container_name: infrawatch_broadcast_worker
     restart: unless-stopped
+    stop_grace_period: 60s
     working_dir: /var/www/html
 
     volumes:
@@ -171,6 +204,8 @@ services:
       REVERB_SCHEME: http
 
     depends_on:
+      init:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       app:
@@ -178,16 +213,7 @@ services:
       reverb:
         condition: service_started
 
-    command: >
-      sh -c "
-      composer install &&
-      php artisan queue:work database
-      --queue=broadcasts
-      --sleep=3
-      --tries=3
-      --timeout=20
-      --verbose
-      "
+    command: ["php", "artisan", "queue:work", "database", "--queue=broadcasts", "--sleep=3", "--tries=3", "--timeout=20", "--verbose"]
 
   # Cola independiente para chequeos TCP manuales.
   monitoring-worker:
@@ -196,6 +222,7 @@ services:
       dockerfile: docker/php/Dockerfile
     container_name: infrawatch_monitoring_worker
     restart: unless-stopped
+    stop_grace_period: 60s
     working_dir: /var/www/html
     volumes:
       - ./:/var/www/html
@@ -223,22 +250,15 @@ services:
       REVERB_PORT: 8080
       REVERB_SCHEME: http
     depends_on:
+      init:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       app:
         condition: service_started
       reverb:
         condition: service_started
-    command: >
-      sh -c "
-      composer install &&
-      php artisan queue:work database
-      --queue=monitoring
-      --sleep=3
-      --tries=1
-      --timeout=890
-      --verbose
-      "
+    command: ["php", "artisan", "queue:work", "database", "--queue=monitoring", "--sleep=3", "--tries=1", "--timeout=890", "--verbose"]
 
   postgres:
     image: postgres:16
@@ -249,7 +269,7 @@ services:
       POSTGRES_USER: "${DB_USERNAME:-infrawatch_user}"
       POSTGRES_PASSWORD: "${DB_PASSWORD:?Define DB_PASSWORD in .env.docker}"
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - infrawatch_postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -267,6 +287,7 @@ services:
       dockerfile: docker/php/Dockerfile
     container_name: infrawatch_reverb
     restart: unless-stopped
+    stop_grace_period: 60s
     working_dir: /var/www/html
     ports:
       - "8080:8080"
@@ -298,15 +319,13 @@ services:
       QUEUE_CONNECTION: database
       TELEGRAM_ENABLED: false
     depends_on:
+      init:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       app:
         condition: service_started
-    command: >
-      sh -c "
-      composer install &&
-      php artisan reverb:start --host=0.0.0.0 --port=8080
-      "
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
   vite:
     image: node:24-alpine
     container_name: infrawatch_vite
