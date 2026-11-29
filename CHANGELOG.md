@@ -2,11 +2,20 @@
 
 Este documento registra la evolución de InfraWatch Monitoring System siguiendo las convenciones de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Semantic Versioning 2.0.0](https://semver.org/lang/es/).
 
-Las versiones V1.0 y V2.0 representan hitos históricos del desarrollo. **v2.1.0 es la primera versión formal prevista para publicación mediante GitHub Releases.**
+Las versiones V1.0 y V2.0 representan hitos históricos del desarrollo. **v2.1.0 es la primera versión formal publicada mediante GitHub Releases.**
 
 ---
 
 ## [Unreleased]
+
+### Propuesto para v2.2.0 (pendiente de validación y publicación)
+
+- Rediseño de Monitoring Control para operación Docker sin lanzar procesos del host desde la web.
+- Trabajo de ejecución TCP manual en cola `monitoring` y worker dedicado.
+- Bloqueo compartido PostgreSQL entre Scheduler y ejecución manual.
+- Nuevas pruebas Livewire, concurrencia, composición Docker y autorización.
+- Actualizaciones selectivas de Reverb, Tinker, Pao, Collision, Echo, Pusher, Tailwind y Vite, sujetas a validación.
+- Correcciones de documentación de v2.1.0 y notas de release.
 
 ### Próximos cambios
 
@@ -183,6 +192,33 @@ Primera etapa funcional del proyecto InfraWatch Monitoring System.
 
 ---
 
+---
+## [2.1.1]
+
+### Security
+
+- Updated Symfony HTML Sanitizer from 7.4.23 to 7.4.25.
+- Updated Symfony HTTP Foundation from 8.1.11 to 8.2.0.
+- Updated Symfony HTTP Kernel from 8.1.11 to 8.1.13.
+- Updated Symfony Mailer from 8.1.10 to 8.1.12.
+- Updated Symfony Routing from 8.1.11 to 8.1.12.
+
+### Dependencies
+
+- Added Symfony Polyfill Deepclone 1.43.2 as a transitive dependency.
+- Preserved existing direct application dependency constraints.
+- Updated Composer lock file.
+
+### Validation
+
+- Passed 82 automated tests with 606 assertions.
+- Validated SQLite and PostgreSQL database compatibility.
+- Passed all 116 Laravel Pint file checks.
+- Successfully compiled frontend production assets.
+- Verified HTTP endpoints and administrative access controls.
+- Composer and NPM audits reported no known vulnerabilities.
+---
+
 ## Política de mantenimiento
 
 InfraWatch utiliza el modelo `MAJOR.MINOR.PATCH`.
@@ -195,4 +231,4 @@ La migración de Filament 3 a Filament 5 se evaluará como una actualización in
 
 La política de versiones está disponible en [docs/releases.md](docs/releases.md), y el procedimiento de reporte de vulnerabilidades en [SECURITY.md](SECURITY.md).
 
-**Publicación de v2.1.0:** este registro prepara la versión. La publicación se considerará completada cuando exista el tag `v2.1.0` y el GitHub Release correspondiente.
+**Publicación de v2.1.0:** release y tag anotado publicados el 26 de noviembre de 2026 (UTC), asociados al commit `52a5eeb7fe953c2e6b0e92949fa83a10a78589c0`. [Ver release](https://github.com/Josue-Isai-Sanchez-Santos/infrawatch-monitoring-system/releases/tag/v2.1.0).

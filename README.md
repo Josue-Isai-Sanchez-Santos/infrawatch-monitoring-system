@@ -60,6 +60,14 @@ InfraWatch registra hosts y servicios, comprueba conectividad de **puertos TCP**
 
 El monitor TCP obtiene cada servicio y utiliza `TcpServiceChecker`; las pruebas reemplazan ese componente por un simulador, evitando puertos reales. El monitor TCP no modifica el estado de conexión del agente ni `last_seen_at` de los hosts. Más información: [arquitectura](docs/architecture.md), [modelo de datos](docs/data-model.md), [monitor TCP](docs/tcp-monitoring.md).
 
+## Control de monitoreo en Docker (v2.2 en desarrollo)
+
+La automatización utiliza exclusivamente el servicio Docker `scheduler`; el panel de Filament no inicia ni termina procesos Linux. Un administrador puede **solicitar un chequeo TCP manual** que se despacha a la cola `monitoring` y es procesado por el contenedor `monitoring-worker`. Un bloqueo compartido en PostgreSQL evita ejecuciones simultáneas.
+
+Los agentes Python se ejecutan en cada host monitoreado, fuera del contenedor Laravel. El panel muestra indicadores de lecturas recientes, **no** el estado de los contenedores. Para inspeccionar el Scheduler y los workers utiliza Docker Compose en el servidor.
+
+Consulta [Control de Monitoreo](docs/monitoring-control.md) y [notas borrador de 2.2.0](docs/release-notes-v2.2.0-draft.md).
+
 ## Inicio rápido con Docker Compose (desarrollo)
 
 **Requisitos:** Git, Docker con Compose v2 y espacio para imágenes, dependencias y el volumen de PostgreSQL. No ejecutes esta configuración directamente en Internet: usa `php artisan serve`, `APP_DEBUG=true` y publica puertos pensados para laboratorio.

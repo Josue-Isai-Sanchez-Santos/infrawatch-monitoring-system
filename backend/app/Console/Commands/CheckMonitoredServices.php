@@ -10,6 +10,7 @@ use App\Models\ServiceCheck;
 use App\Services\TcpServiceChecker;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 class CheckMonitoredServices extends Command
 {
@@ -18,6 +19,25 @@ class CheckMonitoredServices extends Command
     protected $description = 'Check monitored services availability by testing TCP ports';
 
     public function handle(TcpServiceChecker $tcpServiceChecker): int
+    {
+        // Bloqueo común para la ejecución del Scheduler y los jobs manuales.
+        // El almacén database se comparte entre contenedores, a diferencia de array.
+        $lock = Cache::store('database')->lock('infrawatch:tcp-services', 900);
+
+        if (! $lock->get()) {
+            $this->warn('Hay otro chequeo TCP en curso. Se omite esta ejecución.');
+
+            return self::SUCCESS;
+        }
+
+        try {
+            return $this->checkServices($tcpServiceChecker);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function checkServices(TcpServiceChecker $tcpServiceChecker): int
     {
         $services = MonitoredService::with('host')->get();
 
@@ -30,7 +50,7 @@ class CheckMonitoredServices extends Command
         $this->info('Checking monitored services...');
 
         foreach ($services as $service) {
-            // InfraWatch V2.0 solo admite comprobaciones TCP.
+            // InfraWatch solo admite comprobaciones TCP.
             if ($service->protocol !== 'tcp') {
                 $this->warn(
                     "Servicio omitido: {$service->name}. "
@@ -43,9 +63,7 @@ class CheckMonitoredServices extends Command
             $host = $service->host;
 
             if (! $host) {
-                $this->warn(
-                    "Service {$service->name} has no host assigned."
-                );
+                $this->warn("Service {$service->name} has no host assigned.");
 
                 continue;
             }
@@ -57,20 +75,13 @@ class CheckMonitoredServices extends Command
             $responseTimeMs = $result['response_time_ms'];
 
             if ($result['reachable']) {
-
                 $status = 'online';
                 $message = "Service {$service->name} is reachable on {$ip}:{$port}.";
-
-                $this->info(
-                    "[ONLINE] {$host->name} - {$service->name} ({$ip}:{$port})"
-                );
+                $this->info("[ONLINE] {$host->name} - {$service->name} ({$ip}:{$port})");
             } else {
                 $status = 'offline';
                 $message = "Service {$service->name} is not reachable on {$ip}:{$port}. Error: {$result['error']}";
-
-                $this->error(
-                    "[OFFLINE] {$host->name} - {$service->name} ({$ip}:{$port})"
-                );
+                $this->error("[OFFLINE] {$host->name} - {$service->name} ({$ip}:{$port})");
             }
 
             ServiceCheck::create([
@@ -86,13 +97,8 @@ class CheckMonitoredServices extends Command
                 'last_checked_at' => Carbon::now(),
             ]);
 
-            // IMPORTANTE:
-            // El monitor TCP nunca modifica:
-            // monitored_hosts.status
-            // monitored_hosts.last_seen_at
-            //
-            // Esos datos corresponden al agente Python.
-
+            // No modificar monitored_hosts.status ni last_seen_at;
+            // esos datos corresponden al agente Python.
             if ($status === 'offline') {
                 $alert = Alert::firstOrCreate(
                     [
@@ -109,14 +115,8 @@ class CheckMonitoredServices extends Command
                     ]
                 );
 
-                if (
-                    $alert->wasRecentlyCreated &&
-                    config('services.telegram.enabled')
-                ) {
-                    SendTelegramAlert::dispatch(
-                        $alert->id,
-                        'created'
-                    );
+                if ($alert->wasRecentlyCreated && config('services.telegram.enabled')) {
+                    SendTelegramAlert::dispatch($alert->id, 'created');
                 }
             }
 
@@ -134,10 +134,7 @@ class CheckMonitoredServices extends Command
                     ]);
 
                     if (config('services.telegram.enabled')) {
-                        SendTelegramAlert::dispatch(
-                            $openAlert->id,
-                            'resolved'
-                        );
+                        SendTelegramAlert::dispatch($openAlert->id, 'resolved');
                     }
                 }
             }

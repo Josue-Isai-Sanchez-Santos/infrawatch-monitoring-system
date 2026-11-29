@@ -5,11 +5,11 @@
 | Línea | Estado de soporte | Condiciones |
 |---|---|---|
 | `master` / última versión formal | Mantenida activamente | Correcciones evaluadas caso por caso; no implica SLA |
-| `2.x`, si se formalizan releases | Línea actual prevista | Actualizaciones de seguridad mediante nuevas versiones o en `master` |
+| `2.1.x` | Línea formal publicada | Actualizaciones de seguridad mediante nuevas versiones o en `master` |
 | `1.x` / prototipos históricos | No mantenida | Actualizar a una versión mantenida |
 | Forks y commits históricos de terceros | No garantizado | Responsabilidad de quien los mantiene |
 
-Hasta que se publiquen tags oficiales, **no debe interpretarse `2.x` como una serie de releases disponible**. La decisión de soporte y publicación queda documentada en [docs/releases.md](docs/releases.md).
+La primera versión formal publicada es **v2.1.0**. Las actualizaciones posteriores se documentan en [CHANGELOG.md](CHANGELOG.md). La decisión de soporte y publicación queda documentada en [docs/releases.md](docs/releases.md).
 
 ## Reportar una vulnerabilidad de forma privada
 
